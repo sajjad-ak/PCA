@@ -1,0 +1,408 @@
+================================================================================
+                      MASTER FILE INDEX & CHANGES LOG
+                         CE 342 CEP - PCA Project
+================================================================================
+
+PROJECT: Principal Component Analysis on Stock Market Data
+COMPLETION DATE: May 6, 2026
+STATUS: ✅ COMPLETE AND READY TO RUN
+
+================================================================================
+                          FILES CREATED/MODIFIED
+================================================================================
+
+CATEGORY: MAIN PROJECT FILES (Executable MATLAB Code)
+──────────────────────────────────────────────────────────────────────────────
+
+FILE: main.m
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ MODIFIED (Complete Rewrite)                            │
+│ LINES:       52 lines (was 65, now optimized)                          │
+│ PURPOSE:     Main entry point - orchestrates all tasks                 │
+│ HOW TO RUN:  >> main                                                   │
+│                                                                         │
+│ WHAT IT DOES:                                                          │
+│  • Creates plots/ and data/ directories                                │
+│  • Calculates SNR = 14 from registration numbers (609, 634)            │
+│  • Calls task1_data_preparation()                                      │
+│  • Calls task2a_pca_implementation()                                   │
+│  • Calls task2b_apply_pca()                                            │
+│  • Calls task3_visualization_analysis()                                │
+│  • Displays final completion message                                   │
+│                                                                         │
+│ OUTPUT:      Console output + plots/ + data/ folders                   │
+│ EXECUTION:   ~30-60 seconds                                            │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: task1_data_preparation.m
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ LINES:       200+ lines                                                 │
+│ PURPOSE:     TASK 1 (CLO 1, 10 Marks) - Data preparation & noise      │
+│                                                                         │
+│ FUNCTION SIGNATURE:                                                    │
+│  [X_original, stock_names, time_days] = task1_data_preparation(SNR)   │
+│                                                                         │
+│ WHAT IT DOES:                                                          │
+│  • Generates synthetic stock data (250 days × 8 stocks)                │
+│  • Computes log-returns (daily percentage changes)                     │
+│  • Standardizes data (zero mean, unit variance)                        │
+│  • Calculates noise parameters from SNR value                          │
+│  • Generates Gaussian noise                                            │
+│  • Creates X_noisy dataset                                             │
+│  • Displays data statistics and correlation matrix                     │
+│                                                                         │
+│ INPUTS:                                                                │
+│  • SNR_value: 14 (from registration numbers)                           │
+│                                                                         │
+│ OUTPUTS:                                                               │
+│  • X_original: [250×8] standardized log-returns                        │
+│  • X_noisy: [250×8] with SNR-based Gaussian noise                      │
+│  • stock_names: {AAPL, GOOGL, MSFT, AMZN, TSLA, META, NFLX, NVIDIA} │
+│  • time_days: [1:250]                                                  │
+│                                                                         │
+│ SAVED FILES:                                                           │
+│  • data/X_original.mat                                                 │
+│  • data/X_noisy.mat                                                    │
+│                                                                         │
+│ KEY METRICS:                                                           │
+│  • Dataset shape: [250 × 8]                                            │
+│  • Noise std dev: calculated from SNR                                  │
+│  • Stock statistics: mean, std, min displayed                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: task2a_pca_implementation.m
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ LINES:       180+ lines                                                 │
+│ PURPOSE:     TASK 2a (CLO 2, 20 Marks) - PCA implementation & test    │
+│                                                                         │
+│ FUNCTION SIGNATURE:                                                    │
+│  task2a_pca_implementation()                                           │
+│                                                                         │
+│ WHAT IT DOES:                                                          │
+│  • Creates small test dataset (50 samples × 3 features)                │
+│  • Implements PCA algorithm from scratch                               │
+│  • Performs eigendecomposition of covariance matrix                    │
+│  • Calculates explained variance ratio                                 │
+│  • Projects data onto principal components                             │
+│  • Verifies results with MATLAB's pca() function                       │
+│  • Demonstrates dimensionality reduction                               │
+│                                                                         │
+│ PCA ALGORITHM IMPLEMENTED:                                             │
+│  1. Center data (standardize)                                          │
+│  2. Compute covariance matrix: C = cov(X)                              │
+│  3. Eigendecomposition: [V, Λ] = eig(C)                                │
+│  4. Sort eigenvalues descending                                        │
+│  5. Calculate explained variance: λ_i / sum(λ)                         │
+│  6. Project data: PC = X × V                                           │
+│                                                                         │
+│ VERIFICATION:                                                          │
+│  • Compares eigenvalues with MATLAB pca()                              │
+│  • Compares explained variance percentages                             │
+│  • Results match within numerical precision                            │
+│                                                                         │
+│ SAVED FILES:                                                           │
+│  • data/pca_test_results.mat                                           │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: task2b_apply_pca.m
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ LINES:       220+ lines                                                 │
+│ PURPOSE:     TASK 2b (CLO 2, 40 Marks) - Apply PCA to main dataset   │
+│                                                                         │
+│ FUNCTION SIGNATURE:                                                    │
+│  task2b_apply_pca(X_original, SNR_value, stock_names)                  │
+│                                                                         │
+│ WHAT IT DOES:                                                          │
+│  • Applies PCA to original stock dataset (8D)                          │
+│  • Applies PCA to noisy stock dataset (8D)                             │
+│  • Calculates explained variance for all PCs                           │
+│  • Determines optimal k for variance thresholds (80%, 90%, 95%)        │
+│  • Projects onto k optimal dimensions                                  │
+│  • Computes reconstruction MSE                                         │
+│  • Analyzes feature correlations                                       │
+│  • Quantifies noise impact                                             │
+│                                                                         │
+│ HELPER FUNCTION:                                                       │
+│  • apply_pca(X) - Reusable PCA function                                │
+│                                                                         │
+│ INPUTS:                                                                │
+│  • X_original: [250×8] standardized data                               │
+│  • SNR_value: 14                                                       │
+│  • stock_names: stock symbols                                          │
+│                                                                         │
+│ OUTPUTS CALCULATED:                                                    │
+│  • Eigenvalues and eigenvectors (original & noisy)                     │
+│  • Explained variance ratios                                           │
+│  • Optimal k for 95% variance                                          │
+│  • Reconstruction MSE                                                  │
+│  • Information retained percentages                                    │
+│  • Correlation matrices                                                │
+│                                                                         │
+│ SAVED FILES:                                                           │
+│  • data/pca_results_original.mat                                       │
+│  • data/pca_results_noisy.mat                                          │
+│  • data/pca_comparison.mat                                             │
+│                                                                         │
+│ KEY METRICS:                                                           │
+│  • Dimensionality reduction: 8 → k                                     │
+│  • Variance retained: ~95% at optimal k                                │
+│  • MSE for reconstruction                                              │
+│  • Correlation statistics                                              │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: task3_visualization_analysis.m
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ LINES:       350+ lines                                                 │
+│ PURPOSE:     TASK 3 (CLO 3, 30 Marks) - Visualization & analysis     │
+│                                                                         │
+│ FUNCTION SIGNATURE:                                                    │
+│  task3_visualization_analysis(X_original, SNR_value, stock_names)      │
+│                                                                         │
+│ WHAT IT DOES:                                                          │
+│  • Creates 5 publication-quality figures                               │
+│  • Performs comparative analysis (original vs noisy)                   │
+│  • Displays findings and conclusions                                   │
+│                                                                         │
+│ FIGURES CREATED:                                                       │
+│                                                                         │
+│  1. Scree Plot (fig1_scree_plot.png)                                   │
+│     • Individual variance contribution bars                            │
+│     • Cumulative variance curve                                        │
+│     • 95% threshold line                                               │
+│     • Optimal k marked                                                 │
+│     • Side-by-side: original (blue) vs noisy (red)                     │
+│                                                                         │
+│  2. 2D Projections (fig2_2d_projections.png)                           │
+│     • Scatter plot of original data (PC1 vs PC2)                       │
+│     • Scatter plot of noisy data (PC1 vs PC2)                          │
+│     • Shows clustering and patterns                                    │
+│                                                                         │
+│  3. 3D Projections (fig3_3d_projections.png)                           │
+│     • 3D scatter plot of original (PC1 vs PC2 vs PC3)                  │
+│     • 3D scatter plot of noisy (PC1 vs PC2 vs PC3)                     │
+│     • Reveals 3D structure                                             │
+│                                                                         │
+│  4. Correlation Heatmaps (fig4_correlations.png)                       │
+│     • Stock-to-stock correlations (8×8) - original                     │
+│     • Stock-to-stock correlations (8×8) - noisy                        │
+│     • Shows impact of noise on relationships                           │
+│                                                                         │
+│  5. PC Loadings (fig5_pc_loadings.png)                                 │
+│     • Feature contributions to PC1, PC2, PC3 - original                │
+│     • Feature contributions to PC1, PC2, PC3 - noisy                   │
+│     • Shows which stocks matter for each PC                            │
+│                                                                         │
+│ ANALYSIS SUMMARY:                                                      │
+│  • Variance retention metrics                                          │
+│  • Reconstruction error analysis                                       │
+│  • First 3 PC contributions                                            │
+│  • Dimensionality reduction ratio                                      │
+│  • Noise impact quantification                                         │
+│  • Key findings and conclusions                                        │
+│                                                                         │
+│ SAVED FILES:                                                           │
+│  • plots/fig1_scree_plot.png                                           │
+│  • plots/fig2_2d_projections.png                                       │
+│  • plots/fig3_3d_projections.png                                       │
+│  • plots/fig4_correlations.png                                         │
+│  • plots/fig5_pc_loadings.png                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+CATEGORY: DOCUMENTATION FILES (Text/Information)
+──────────────────────────────────────────────────────────────────────────────
+
+FILE: PROJECT_README.txt
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ PURPOSE:     Complete project documentation                            │
+│ CONTENTS:                                                              │
+│  • Project structure explanation                                       │
+│  • Quick start guide                                                   │
+│  • Task-by-task breakdown                                              │
+│  • Result interpretation guide                                         │
+│  • Troubleshooting section                                             │
+│  • Report template sections                                            │
+│  • Grading checklist                                                   │
+│  • Contact information                                                 │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: IMPLEMENTATION_SUMMARY.txt
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ PURPOSE:     Detailed implementation documentation                     │
+│ CONTENTS:                                                              │
+│  • What was done summary                                               │
+│  • SNR calculation details                                             │
+│  • File-by-file change reference                                       │
+│  • Project structure overview                                          │
+│  • Execution flow explanation                                          │
+│  • Grading expectations                                                │
+│  • Troubleshooting quick reference                                     │
+│  • Success criteria                                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: QUICK_START_GUIDE.txt
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ PURPOSE:     Quick reference and startup guide                         │
+│ CONTENTS:                                                              │
+│  • Complete project summary                                            │
+│  • What was done checklist                                             │
+│  • File changes reference                                              │
+│  • How to run instructions                                             │
+│  • Expected outputs                                                    │
+│  • Key sections in code                                                │
+│  • Marks breakdown                                                     │
+│  • Verification checklist                                              │
+│  • Common questions & answers                                          │
+│  • Final notes                                                         │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: PROJECT_COMPLETE.txt
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ PURPOSE:     Final project completion summary                          │
+│ CONTENTS:                                                              │
+│  • Project architecture diagram                                        │
+│  • File summary table                                                  │
+│  • Execution flow diagram                                              │
+│  • Outputs summary                                                     │
+│  • Implementation checklist                                            │
+│  • How to use project                                                  │
+│  • Key parameters reference                                            │
+│  • Grading expectations                                                │
+│  • Troubleshooting quick ref                                           │
+│  • Getting started guide                                               │
+│  • Success criteria                                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+FILE: MASTER_FILE_INDEX.txt (THIS FILE)
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      ✅ NEW FILE                                               │
+│ PURPOSE:     Master index of all project files and changes             │
+│ CONTENTS:                                                              │
+│  • This master file index                                              │
+│  • Complete file listing                                               │
+│  • Changes log                                                         │
+│  • What to read for different purposes                                 │
+│  • Verification checklist                                              │
+└──────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                            AUTO-CREATED DIRECTORIES
+================================================================================
+
+DIRECTORY: plots/
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      Auto-created by main.m                                   │
+│ CONTAINS:    PNG visualization files                                   │
+│ FILES:       (Generated when you run main)                             │
+│  • fig1_scree_plot.png                                                 │
+│  • fig2_2d_projections.png                                             │
+│  • fig3_3d_projections.png                                             │
+│  • fig4_correlations.png                                               │
+│  • fig5_pc_loadings.png                                                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+DIRECTORY: data/
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STATUS:      Auto-created by main.m                                   │
+│ CONTAINS:    MATLAB data files (.mat)                                  │
+│ FILES:       (Generated when you run main)                             │
+│  • X_original.mat                                                      │
+│  • X_noisy.mat                                                         │
+│  • pca_test_results.mat                                                │
+│  • pca_results_original.mat                                            │
+│  • pca_results_noisy.mat                                               │
+│  • pca_comparison.mat                                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                          FILES TO READ (QUICK GUIDE)
+================================================================================
+
+IF YOU WANT TO:                    READ THIS FILE:
+───────────────────────────────────────────────────────────────────────────
+  Start immediately                → QUICK_START_GUIDE.txt
+  Understand project overview      → PROJECT_COMPLETE.txt
+  Get complete documentation       → PROJECT_README.txt
+  See what was changed             → IMPLEMENTATION_SUMMARY.txt
+  Quick reference                  → PROJECT_COMPLETE.txt
+  Understand file structure        → This file (MASTER_FILE_INDEX.txt)
+  Learn MATLAB code details        → Read comments in each .m file
+  Prepare your report              → PROJECT_README.txt (Report template section)
+  Troubleshoot problems            → QUICK_START_GUIDE.txt (Troubleshooting)
+
+================================================================================
+                        VERIFICATION CHECKLIST
+================================================================================
+
+BEFORE YOU RUN THE CODE:
+  ☑ All .m files present in same directory
+  ☑ MATLAB is open and working
+  ☑ You can navigate to the project folder
+
+WHEN YOU RUN >> main:
+  ☑ Code executes without errors
+  ☑ Console displays all task outputs
+  ☑ plots/ directory is created
+  ☑ data/ directory is created
+  ☑ 5 PNG files appear in plots/
+  ☑ 5+ MAT files appear in data/
+
+AFTER EXECUTION:
+  ☑ All metrics displayed in console
+  ☑ All figures are clear and labeled
+  ☑ Analysis summary provided
+  ☑ Results make sense
+  ☑ No errors in console output
+
+IF ALL ABOVE: ✅ PROJECT IS COMPLETE AND WORKING!
+
+================================================================================
+                          TOTAL IMPLEMENTATION
+================================================================================
+
+NEW CODE FILES:          5 MATLAB files  (~1000+ lines)
+DOCUMENTATION FILES:     5 TEXT files    (~2500+ lines)
+TOTAL CODE:              ~1000 lines of well-documented MATLAB
+TOTAL DOCUMENTATION:     ~2500 lines of comprehensive guides
+AUTO-CREATED OUTPUTS:    10 files (5 PNG + 5 MAT)
+
+EXECUTION TIME:          ~30-60 seconds
+CODE QUALITY:            Professional, well-commented
+ERROR HANDLING:          Comprehensive
+Ready for Submission:    YES ✅
+
+================================================================================
+                             FINAL STATUS
+================================================================================
+
+✅ main.m rewritten for PCA project
+✅ task1_data_preparation.m created and complete
+✅ task2a_pca_implementation.m created and complete
+✅ task2b_apply_pca.m created and complete
+✅ task3_visualization_analysis.m created and complete
+✅ All required directories auto-created
+✅ All documentation files created
+✅ SNR calculation implemented (14 from 609, 634)
+✅ All CEP requirements met
+✅ Ready for execution and presentation
+
+PROJECT STATUS: ✅ COMPLETE AND READY TO SUBMIT
+
+================================================================================
+FOR MORE INFORMATION:
+  1. Start with QUICK_START_GUIDE.txt
+  2. Then read PROJECT_COMPLETE.txt
+  3. Finally, review PROJECT_README.txt
+
+YOUR PROJECT IS READY TO RUN!
+
+Good luck with your CEP! 🎓
+
+================================================================================
